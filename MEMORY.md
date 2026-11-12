@@ -71,7 +71,7 @@ F1, F2, F3, F4, F5, F6, F7, F8, F9, F11, F12, F13, F16, F17, F18, F20, F25, F42,
 Mark `[x]` when the acceptance criteria in `PHASE1_PROMPT.md` are met **and** tests pass.
 
 - [x] **M0** Repo scaffold, tooling, CI
-- [ ] **M1** Supabase schema, RLS, storage buckets, seed data, RLS tests
+- [x] **M1** Supabase schema, RLS, storage buckets, seed data, RLS tests
 - [ ] **M2** Backend foundation (auth, profile, listings, discover, swipe/match APIs)
 - [ ] **M3** Android foundation (theme, navigation, DI, networking, auth session)
 - [ ] **M4** Auth + onboarding + profile (F1, F2, F3, F16, F45 consent)
@@ -171,3 +171,4 @@ _None yet._
 Format: `YYYY-MM-DD | who (human/agent) | what was done | what is next`
 
 - 2026-11-11 | planning | Product scope, 45-feature list, phases, payment plan and tech stack defined. Brand board (Roomieo) received. README, MEMORY, AGENT_RULES and PHASE1_PROMPT created. | Start M0 and M1.
+- 2026-11-12 | agent | Completed M0 (Monorepo layout, FastAPI backend /health, Android Compose com.roomieo.app, CI workflow) and M1 (Supabase 15 enums, 12 RLS tables, storage buckets, record_swipe atomic function, seed data with 30 synthetic users, RLS SQL & Python test suites, ERD doc). All tests passing. | Awaiting review to continue with M2.
