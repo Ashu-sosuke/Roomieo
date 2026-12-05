@@ -1,3 +1,50 @@
 <resources>
     <string name="app_name">Roomieo</string>
+    <string name="tagline">Find your vibe. Share your space.</string>
+    <string name="secondary_tagline">More than just a room.</string>
+
+    <!-- Common Actions -->
+    <string name="action_continue">Continue</string>
+    <string name="action_get_started">Get Started</string>
+    <string name="action_next">Next</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_back">Back</string>
+    <string name="action_retry">Try Again</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_save">Save</string>
+    <string name="action_like">Like</string>
+    <string name="action_details">Details</string>
+    <string name="action_send">Send</string>
+    <string name="action_close">Close</string>
+
+    <!-- State Messages -->
+    <string name="loading">Loading...</string>
+    <string name="empty_title">Nothing here yet</string>
+    <string name="empty_description">Check back later or adjust your preferences.</string>
+    <string name="error_title">Something went wrong</string>
+    <string name="error_description">We couldn\'t load this content. Please check your connection and try again.</string>
+    <string name="verified_user">Verified Profile</string>
+    <string name="verified_tooltip">Verified with institutional identity</string>
+
+    <!-- Phone field -->
+    <string name="country_code_india">+91</string>
+    <string name="phone_number_label">Phone number</string>
+    <string name="phone_number_placeholder">98765 43210</string>
+    <string name="phone_number_error">Enter a valid 10-digit mobile number</string>
+
+    <!-- Accessibility descriptions -->
+    <string name="cd_verified_badge">Verified user badge</string>
+    <string name="cd_loading_indicator">Loading indicator</string>
+    <string name="cd_clear_text">Clear text</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_like_profile">Like profile</string>
+    <string name="cd_skip_profile">Skip profile</string>
+    <string name="cd_filter">Filters</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_step_indicator">Step %1$d of %2$d</string>
 </resources>
