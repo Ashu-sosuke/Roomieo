@@ -22,6 +22,7 @@ sealed class Screen(val route: String) {
         fun createRoute(matchId: String): String = "chat/$matchId"
     }
     data object HostListing : Screen("host_listing")
+    data object FlatmateRequests : Screen("flatmate_requests")
     data object Settings : Screen("settings")
     data object Safety : Screen("safety")
     data object DesignSystem : Screen("design_system")

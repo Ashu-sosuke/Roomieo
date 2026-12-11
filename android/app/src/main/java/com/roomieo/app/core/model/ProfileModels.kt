@@ -1,5 +1,6 @@
 package com.roomieo.app.core.model
 
+import androidx.annotation.DrawableRes
 import java.time.LocalDate
 
 enum class Gender(val displayName: String) {
@@ -145,6 +146,7 @@ data class UserProfile(
     val locality: String,
     val avatarUrl: String = "",
     val avatarEmoji: String = "👤",
+    @DrawableRes val avatarResId: Int? = null,
     val bio: String = "",
     val interests: Set<String> = emptySet(),
     val lookingForVibe: Set<String> = emptySet(),

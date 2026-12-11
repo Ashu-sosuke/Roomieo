@@ -1,5 +1,7 @@
 package com.roomieo.app.core.model
 
+import com.roomieo.app.R
+
 enum class FlatType(val displayName: String) {
     STUDIO("Studio / 1 RK"),
     ONE_BHK("1 BHK"),
@@ -22,9 +24,9 @@ enum class BathroomType(val displayName: String) {
 data class HostListing(
     val id: String = "listing-1",
     val propertyPhotos: List<PhotoSlide> = listOf(
-        PhotoSlide("Living Room", "Bright sunlit hall with balcony", "🛋️", PhotoSlideTheme.PURPLE_VIBE),
-        PhotoSlide("Private Bedroom", "Spacious room with wardrobe", "🛏️", PhotoSlideTheme.CORAL_WARM),
-        PhotoSlide("Kitchen & Dining", "Modular kitchen with fridge", "🍳", PhotoSlideTheme.TEAL_FRESH)
+        PhotoSlide("Sunlit Bedroom", "Cozy private room with balcony", "", PhotoSlideTheme.PURPLE_VIBE, R.drawable.illus_room_bedroom),
+        PhotoSlide("Living Room", "Bright common hall & dining", "", PhotoSlideTheme.CORAL_WARM, R.drawable.illus_room_bedroom),
+        PhotoSlide("Workspace & Kitchen", "High-speed Wi-Fi & kitchen", "", PhotoSlideTheme.TEAL_FRESH, R.drawable.illus_room_bedroom)
     ),
     val city: String = "Dehradun",
     val area: String = "Rajpur Road",

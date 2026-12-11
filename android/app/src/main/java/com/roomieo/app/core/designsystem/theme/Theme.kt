@@ -86,7 +86,8 @@ fun RoomieoTheme(
             success = RoomieoSuccess,
             warning = RoomieoWarning,
             textSecondary = RoomieoTextSecondaryDark,
-            textTertiary = RoomieoTextTertiaryDark
+            textTertiary = RoomieoTextTertiaryDark,
+            border = RoomieoOutlineDark
         )
     } else {
         RoomieoCustomColors(
@@ -100,7 +101,8 @@ fun RoomieoTheme(
             success = RoomieoSuccess,
             warning = RoomieoWarning,
             textSecondary = RoomieoTextSecondaryLight,
-            textTertiary = RoomieoTextTertiaryLight
+            textTertiary = RoomieoTextTertiaryLight,
+            border = RoomieoBorder
         )
     }
 

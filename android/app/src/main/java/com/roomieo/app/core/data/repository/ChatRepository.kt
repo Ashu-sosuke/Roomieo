@@ -46,19 +46,19 @@ class MockChatRepository(
                 isRead = false
             )
         ),
-        "match-mock-12" to listOf(
+        "match-mock-05" to listOf(
             ChatMessage(
-                id = "msg-t-1",
-                matchId = "match-mock-12",
-                text = "Hi Tanya, loved your 2BHK listing near Pacific Mall! Is the room still available?",
+                id = "msg-s-1",
+                matchId = "match-mock-05",
+                text = "Hi Siddharth, saw your 3BHK in Dalanwala! Is the private room still open?",
                 isFromCurrentUser = true,
                 timestamp = "04:15 PM",
                 dateLabel = "Yesterday",
                 isRead = true
             ),
             ChatMessage(
-                id = "msg-t-2",
-                matchId = "match-mock-12",
+                id = "msg-s-2",
+                matchId = "match-mock-05",
                 text = "Hey! Yes it is. Would you like to drop by this weekend to see the flat?",
                 isFromCurrentUser = false,
                 timestamp = "04:28 PM",
@@ -66,8 +66,8 @@ class MockChatRepository(
                 isRead = true
             ),
             ChatMessage(
-                id = "msg-t-3",
-                matchId = "match-mock-12",
+                id = "msg-s-3",
+                matchId = "match-mock-05",
                 text = "Sure, Saturday afternoon works for a flat visit.",
                 isFromCurrentUser = false,
                 timestamp = "04:30 PM",

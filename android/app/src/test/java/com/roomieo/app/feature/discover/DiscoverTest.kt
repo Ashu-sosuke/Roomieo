@@ -1,6 +1,7 @@
 package com.roomieo.app.feature.discover
 
 import com.roomieo.app.core.data.repository.MockDiscoverRepository
+import com.roomieo.app.core.data.repository.MockProfileRepository
 import com.roomieo.app.core.data.repository.MockSwipeRepository
 import com.roomieo.app.core.mock.MockDiscoverData
 import com.roomieo.app.core.model.CookingRuleFilter
@@ -19,12 +20,14 @@ import org.junit.Test
 
 class DiscoverTest {
 
+    private lateinit var profileRepository: MockProfileRepository
     private lateinit var discoverRepository: MockDiscoverRepository
     private lateinit var swipeRepository: MockSwipeRepository
 
     @Before
     fun setup() {
-        discoverRepository = MockDiscoverRepository()
+        profileRepository = MockProfileRepository()
+        discoverRepository = MockDiscoverRepository(profileRepository = profileRepository)
         swipeRepository = MockSwipeRepository()
     }
 
@@ -39,31 +42,41 @@ class DiscoverTest {
     }
 
     @Test
-    fun filters_girlsOnlyMode_excludesNonFemaleProfiles() = runBlocking {
+    fun sameGender_maleUserOnlySeesMaleProfiles() = runBlocking {
+        profileRepository.updateProfile { it.copy(gender = Gender.MALE) }
+        val result = discoverRepository.getProfiles(DiscoverFilters()).getOrThrow()
+
+        assertTrue(result.isNotEmpty())
+        assertTrue("Male user must only discover male profiles", result.all { it.gender == Gender.MALE })
+    }
+
+    @Test
+    fun filters_girlsOnlyMode_forFemaleUser_excludesNonFemaleProfiles() = runBlocking {
+        profileRepository.updateProfile { it.copy(gender = Gender.FEMALE) }
         val filters = DiscoverFilters(girlsOnlyMode = true)
         val result = discoverRepository.getProfiles(filters).getOrThrow()
 
-        assertTrue("Girls-only mode should return profiles", result.isNotEmpty())
+        assertTrue("Girls-only mode should return female profiles", result.isNotEmpty())
         assertTrue(
-            "Every returned profile must be Female or girlsOnly",
-            result.all { it.gender == Gender.FEMALE || it.girlsOnly }
+            "Every returned profile must be Female",
+            result.all { it.gender == Gender.FEMALE }
         )
     }
 
     @Test
     fun filters_areaAndBudget_filtersAccurately() = runBlocking {
         val filters = DiscoverFilters(
-            selectedAreas = setOf("Rajpur Road"),
-            minBudget = 9000,
-            maxBudget = 12000
+            selectedAreas = setOf("Jakhan"),
+            minBudget = 10000,
+            maxBudget = 13000
         )
         val result = discoverRepository.getProfiles(filters).getOrThrow()
 
         assertTrue(result.isNotEmpty())
-        assertTrue(result.all { it.area == "Rajpur Road" })
+        assertTrue(result.all { it.area == "Jakhan" })
         assertTrue(result.all {
             val budget = it.flatDetails?.rentShare ?: it.monthlyBudget
-            budget in 9000..12000
+            budget in 10000..13000
         })
     }
 

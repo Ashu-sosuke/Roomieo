@@ -113,7 +113,7 @@ fun RoleSelectionContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Choose your starting role. You can switch between Host and Seeker anytime from your profile.",
+                text = "Choose your starting role. You can switch between Host and Seeker anytime. Roomieo supports same-gender roommate discovery only.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

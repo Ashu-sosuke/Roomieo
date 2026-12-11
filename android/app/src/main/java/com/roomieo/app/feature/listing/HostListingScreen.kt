@@ -330,6 +330,29 @@ private fun HostListingContent(
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                // Same-Gender Flatmate Policy Card (No opposite-gender option)
+                Card(
+                    shape = RoomieoCardShape,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Same-Gender Flatmate Only",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Your listing is automatically shown only to verified same-gender flatmates.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
                 // Boolean Rule Toggles
                 Card(
                     shape = RoomieoCardShape,
@@ -339,9 +362,6 @@ private fun HostListingContent(
                     Column(modifier = Modifier.padding(16.dp)) {
                         RuleToggleRow("Bachelors allowed", listing.bachelorsAllowed) {
                             viewModel?.updateBachelorsAllowed(it)
-                        }
-                        RuleToggleRow("Mixed gender allowed", listing.mixedGenderAllowed) {
-                            viewModel?.updateMixedGenderAllowed(it)
                         }
                         RuleToggleRow("Non-veg allowed", listing.nonVegAllowed) {
                             viewModel?.updateNonVegAllowed(it)
@@ -431,8 +451,8 @@ private fun HostListingPreviewBody(
                 isSelected = listing.bachelorsAllowed
             )
             RoomieoLifestyleChip(
-                text = if (listing.mixedGenderAllowed) "Mixed Gender OK" else "Same Gender",
-                isSelected = listing.mixedGenderAllowed
+                text = "Same-Gender Only",
+                isSelected = true
             )
             RoomieoLifestyleChip(
                 text = if (listing.nonVegCookingAllowed) "Non-veg Cooking OK" else "Veg-only Cooking",

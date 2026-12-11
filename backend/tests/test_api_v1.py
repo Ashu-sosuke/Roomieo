@@ -179,10 +179,19 @@ def test_discover_verification_and_girls_only_rules(reset_repo: InMemoryReposito
     male_girls_only = client.get("/v1/discover?girls_only=true", headers=make_jwt(u_male))
     assert male_girls_only.status_code == 403
 
-    # Male browsing normally does NOT see girls_only female profiles
+    # Male browsing normally does NOT see female profiles (same-gender only D-032)
     male_discover = client.get("/v1/discover", headers=make_jwt(u_male))
     assert male_discover.status_code == 200
     assert male_discover.json()["items"] == []
+
+    # Cross-gender swipe is forbidden (D-032)
+    cross_swipe = client.post(
+        "/v1/swipes",
+        json={"to_user": str(u_female), "direction": "like"},
+        headers=make_jwt(u_male),
+    )
+    assert cross_swipe.status_code == 403
+    assert cross_swipe.json()["error"]["code"] == "SAME_GENDER_REQUIRED"
 
     # Verified female with girls_only sees other verified female
     female_discover = client.get("/v1/discover?girls_only=true", headers=make_jwt(u_female))

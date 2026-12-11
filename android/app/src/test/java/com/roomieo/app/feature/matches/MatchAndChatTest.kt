@@ -43,39 +43,39 @@ class MatchAndChatTest {
 
         val areaState = MatchesUiState(
             allMatches = matchRepository.matches.value,
-            searchQuery = "Rajpur Road"
+            searchQuery = "Clement Town"
         )
-        assertTrue(areaState.newMatches.any { it.profile.area == "Rajpur Road" } ||
-            areaState.activeConversations.any { it.profile.area == "Rajpur Road" })
+        assertTrue(areaState.newMatches.any { it.profile.area == "Clement Town" } ||
+            areaState.activeConversations.any { it.profile.area == "Clement Town" })
     }
 
     @Test
     fun addMatch_addsToMatchesWithoutDuplicates() {
         val initialCount = matchRepository.matches.value.size
-        val aarav = MockDiscoverData.profiles.first { it.fullName == "Aarav" }
+        val aditya = MockDiscoverData.profiles.first { it.fullName == "Aditya" }
 
-        val added = matchRepository.addMatch(aarav)
+        val added = matchRepository.addMatch(aditya)
         assertEquals(initialCount + 1, matchRepository.matches.value.size)
 
         // Adding same profile again should not duplicate
-        val duplicate = matchRepository.addMatch(aarav)
+        val duplicate = matchRepository.addMatch(aditya)
         assertEquals(added.id, duplicate.id)
         assertEquals(initialCount + 1, matchRepository.matches.value.size)
     }
 
     @Test
     fun chat_sendMessage_addsToConversationAndUpdatesLastMessage() = runBlocking {
-        val riyaMatch = matchRepository.matches.value.first { it.profile.fullName == "Riya" }
-        val result = chatRepository.sendMessage(riyaMatch.id, "Hi Riya! Loved your sunlit 2BHK.")
+        val aaravMatch = matchRepository.matches.value.first { it.profile.fullName == "Aarav" }
+        val result = chatRepository.sendMessage(aaravMatch.id, "Hi Aarav! Loved your 2BHK in Clement Town.")
 
         assertTrue(result.isSuccess)
-        val messages = chatRepository.getMessages(riyaMatch.id)
+        val messages = chatRepository.getMessages(aaravMatch.id)
         assertEquals(1, messages.size)
-        assertEquals("Hi Riya! Loved your sunlit 2BHK.", messages.first().text)
+        assertEquals("Hi Aarav! Loved your 2BHK in Clement Town.", messages.first().text)
         assertTrue(messages.first().isFromCurrentUser)
 
-        val updatedMatch = matchRepository.getMatchById(riyaMatch.id)
-        assertEquals("Hi Riya! Loved your sunlit 2BHK.", updatedMatch?.lastMessage)
+        val updatedMatch = matchRepository.getMatchById(aaravMatch.id)
+        assertEquals("Hi Aarav! Loved your 2BHK in Clement Town.", updatedMatch?.lastMessage)
     }
 
     @Test
@@ -97,11 +97,11 @@ class MatchAndChatTest {
 
     @Test
     fun blockUser_removesFromBothMatchesAndDiscover() = runBlocking {
-        val tanyaMatch = matchRepository.matches.value.first { it.profile.fullName == "Tanya" }
-        matchRepository.blockAndRemove(tanyaMatch.profile.id)
+        val siddharthMatch = matchRepository.matches.value.first { it.profile.fullName == "Siddharth" }
+        matchRepository.blockAndRemove(siddharthMatch.profile.id)
 
-        assertFalse(matchRepository.matches.value.any { it.profile.id == tanyaMatch.profile.id })
+        assertFalse(matchRepository.matches.value.any { it.profile.id == siddharthMatch.profile.id })
         val discoverProfiles = discoverRepository.getProfiles(DiscoverFilters()).getOrThrow()
-        assertFalse(discoverProfiles.any { it.id == tanyaMatch.profile.id })
+        assertFalse(discoverProfiles.any { it.id == siddharthMatch.profile.id })
     }
 }

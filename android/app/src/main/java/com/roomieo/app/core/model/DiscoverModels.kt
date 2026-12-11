@@ -1,5 +1,7 @@
 package com.roomieo.app.core.model
 
+import androidx.annotation.DrawableRes
+
 enum class PhotoSlideTheme {
     PURPLE_VIBE,
     CORAL_WARM,
@@ -11,7 +13,8 @@ data class PhotoSlide(
     val title: String,
     val subtitle: String,
     val emoji: String,
-    val theme: PhotoSlideTheme
+    val theme: PhotoSlideTheme,
+    @DrawableRes val imageResId: Int? = null
 )
 
 data class FlatListingSummary(
@@ -62,6 +65,7 @@ data class DiscoverProfile(
     val moveInDate: String,
     val girlsOnly: Boolean = false,
     val likesCurrentUser: Boolean = false,
+    @DrawableRes val avatarResId: Int? = null,
     val photoSlides: List<PhotoSlide>,
     val flatDetails: FlatListingSummary? = null
 )

@@ -31,7 +31,10 @@ fun MainAppShell(
     onOpenChat: (String) -> Unit,
     onEditProfile: () -> Unit,
     onManageListing: () -> Unit,
+    onOpenFlatmateRequests: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSafety: () -> Unit,
+    onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableStateOf(RoomieoNavDestination.Discover) }
@@ -82,8 +85,12 @@ fun MainAppShell(
                         viewModel = profileTabViewModel,
                         onEditProfileClick = onEditProfile,
                         onManageListingClick = onManageListing,
+                        onFlatmateRequestsClick = onOpenFlatmateRequests,
+                        onMatchesClick = { selectedTab = RoomieoNavDestination.Matches },
                         onVerificationClick = onEditProfile,
-                        onSettingsClick = onOpenSettings
+                        onSettingsClick = onOpenSettings,
+                        onSafetyClick = onOpenSafety,
+                        onLogoutClick = onLogout
                     )
                 }
             }

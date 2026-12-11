@@ -49,9 +49,14 @@ class DiscoverService:
                 status_code=status.HTTP_403_FORBIDDEN,
             )
 
+        # D-032: Strict same-gender matching (male -> male, female -> female)
+        my_gender = me["gender"]
+        if my_gender not in (Gender.MALE.value, Gender.FEMALE.value):
+            return DiscoverResponse(items=[], next_cursor=None)
+
         # D-013: Only verified female users can use girls_only mode
         effective_girls_only = bool(girls_only) if girls_only is not None else bool(me["girls_only"])
-        if effective_girls_only and me["gender"] != Gender.FEMALE.value:
+        if effective_girls_only and my_gender != Gender.FEMALE.value:
             raise AppError(
                 code="GIRLS_ONLY_RESTRICTED",
                 message="Girls-only mode is restricted to verified female users.",
@@ -70,8 +75,12 @@ class DiscoverService:
             if not row["is_active"] or row["verification_status"] != VerificationStatus.APPROVED.value:
                 continue
 
+            # D-032: Same-gender only
+            if row["gender"] != my_gender:
+                continue
+
             # D-013: Girls-only visibility enforcement
-            if row["girls_only"] and me["gender"] != Gender.FEMALE.value:
+            if row["girls_only"] and my_gender != Gender.FEMALE.value:
                 continue
             if effective_girls_only and row["gender"] != Gender.FEMALE.value:
                 continue

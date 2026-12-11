@@ -1,5 +1,6 @@
 package com.roomieo.app.core.mock
 
+import com.roomieo.app.R
 import com.roomieo.app.core.model.CleanlinessLevel
 import com.roomieo.app.core.model.CookingPreference
 import com.roomieo.app.core.model.DiscoverProfile
@@ -980,5 +981,23 @@ object MockDiscoverData {
                 PhotoSlide("Rotating Shifts", "Very tidy • Quiet & respectful", "🌙", PhotoSlideTheme.PURPLE_VIBE)
             )
         )
-    )
+    ).mapIndexed { index, profile ->
+        val portraitRes = when (profile.gender) {
+            Gender.FEMALE -> if (index % 2 == 0) R.drawable.avatar_female_1 else R.drawable.avatar_female_2
+            Gender.MALE -> if (index % 2 == 0) R.drawable.avatar_male_1 else R.drawable.avatar_male_2
+            else -> null
+        }
+        val enrichedSlides = profile.photoSlides.mapIndexed { slideIdx, slide ->
+            when {
+                slideIdx == 0 && portraitRes != null -> slide.copy(imageResId = portraitRes)
+                slideIdx == profile.photoSlides.lastIndex && profile.flatDetails != null ->
+                    slide.copy(imageResId = R.drawable.illus_room_bedroom)
+                else -> slide
+            }
+        }
+        profile.copy(
+            avatarResId = portraitRes,
+            photoSlides = enrichedSlides
+        )
+    }
 }

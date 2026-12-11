@@ -34,7 +34,7 @@ val dehradunAreas = listOf(
     "EC Road", "Patel Nagar", "Subhash Nagar", "Dalanwala"
 )
 
-val genderOptions = listOf("Any", "Female only", "Male only")
+val genderOptions = listOf("Same-gender only")
 val foodPrefOptions = listOf("No preference", "Veg only", "Non-veg allowed", "Jain food")
 val smokingPrefOptions = listOf("No preference", "Non-smoker only", "Smoking okay")
 val petPrefOptions = listOf("No preference", "Pet friendly only", "No pets")
@@ -64,13 +64,26 @@ fun Step5Preferences(
             subtitle = "Set your ideal roommate filters (optional & customizable)"
         )
 
-        // 1. Preferred Gender
-        PreferenceCategory(title = "Preferred Flatmate Gender") {
-            genderOptions.forEach { opt ->
-                RoomieoLifestyleChip(
-                    text = opt,
-                    isSelected = uiState.preferredGender == opt,
-                    onClick = { onPreferredGenderChanged(opt) }
+        // 1. Same-Gender Matching Eligibility (Mandatory Policy)
+        Card(
+            shape = RoomieoCardShape,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "Same-Gender Roommate Matching",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Roomieo connects male users with male flatmates and female users with female flatmates only.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

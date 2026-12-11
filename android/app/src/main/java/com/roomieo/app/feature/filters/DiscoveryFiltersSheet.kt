@@ -221,24 +221,26 @@ fun DiscoveryFiltersSheet(
                     }
                 }
 
-                // 4. Gender Preference
-                FilterSection(title = "Gender") {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Gender.entries.forEach { gender ->
-                            val selected = gender in draft.preferredGenders
-                            RoomieoFilterChip(
-                                text = gender.displayName,
-                                selected = selected,
-                                onSelectedChange = {
-                                    val updated = draft.preferredGenders.toMutableSet()
-                                    if (selected) updated.remove(gender) else updated.add(gender)
-                                    draft = draft.copy(preferredGenders = updated)
-                                }
-                            )
-                        }
+                // 4. Same-Gender Matching Policy Notice (No cross-gender filter exposed)
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Text(
+                            text = "Same-Gender Matching Active",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Discovery automatically shows verified same-gender flatmates only.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
 

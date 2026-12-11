@@ -32,17 +32,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roomieo.app.R
+import com.roomieo.app.core.designsystem.components.RoomieoAvatarImage
 import com.roomieo.app.core.designsystem.components.RoomieoSectionHeader
 import com.roomieo.app.core.designsystem.components.RoomieoTextField
 import com.roomieo.app.core.designsystem.icons.RoomieoIcons
 import com.roomieo.app.core.designsystem.theme.RoomieoCardShape
-import com.roomieo.app.core.designsystem.theme.RoomieoCoralAccent
-import com.roomieo.app.core.designsystem.theme.RoomieoPurplePrimary
 import com.roomieo.app.core.designsystem.theme.RoomieoTheme
 import com.roomieo.app.core.model.Gender
 import com.roomieo.app.feature.profile.onboarding.ProfileOnboardingUiState
 
-val avatarOptions = listOf("👨‍💻", "👩‍💻", "👨‍🎓", "👩‍🎓", "🧑‍🎨", "👤", "🚀", "🎸")
+val avatarDrawableOptions = listOf(
+    R.drawable.avatar_male_1,
+    R.drawable.avatar_male_2,
+    R.drawable.avatar_female_1,
+    R.drawable.avatar_female_2
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -69,42 +74,43 @@ fun Step1BasicInfo(
             subtitle = "Tell potential flatmates who you are"
         )
 
-        // Photo / Avatar Placeholder
+        // Photo / Portrait Placeholder
         Box(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                val previewRes = when (uiState.gender) {
+                    Gender.FEMALE -> R.drawable.avatar_female_1
+                    else -> R.drawable.avatar_male_1
+                }
                 Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
-                        .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                        .clickable { showAvatarPicker = !showAvatarPicker },
+                    modifier = Modifier.clickable { showAvatarPicker = !showAvatarPicker },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = uiState.avatarEmoji,
-                        fontSize = 44.sp
+                    RoomieoAvatarImage(
+                        photoResId = previewRes,
+                        name = uiState.fullName.ifBlank { "Roomieo User" },
+                        size = 96.dp,
+                        borderColor = MaterialTheme.colorScheme.primary,
+                        borderWidth = 2.5.dp
                     )
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = if (showAvatarPicker) "Close Avatar Selector" else "Tap to Change Avatar",
+                    text = if (showAvatarPicker) "Hide Photo Options" else "Tap to Change Profile Photo",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable { showAvatarPicker = !showAvatarPicker }
                 )
 
-                // Avatar Options Grid
                 if (showAvatarPicker) {
                     Spacer(modifier = Modifier.height(12.dp))
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier
                             .background(
@@ -113,27 +119,20 @@ fun Step1BasicInfo(
                             )
                             .padding(12.dp)
                     ) {
-                        avatarOptions.forEach { emoji ->
-                            val isSelected = emoji == uiState.avatarEmoji
+                        avatarDrawableOptions.forEachIndexed { idx, resId ->
                             Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
-                                    )
-                                    .border(
-                                        width = if (isSelected) 2.dp else 1.dp,
-                                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                                        shape = CircleShape
-                                    )
-                                    .clickable {
-                                        onAvatarChanged(emoji)
-                                        showAvatarPicker = false
-                                    },
-                                contentAlignment = Alignment.Center
+                                modifier = Modifier.clickable {
+                                    onAvatarChanged("photo_$idx")
+                                    showAvatarPicker = false
+                                }
                             ) {
-                                Text(text = emoji, fontSize = 22.sp)
+                                RoomieoAvatarImage(
+                                    photoResId = resId,
+                                    name = "Option ${idx + 1}",
+                                    size = 52.dp,
+                                    borderColor = MaterialTheme.colorScheme.primary,
+                                    borderWidth = 1.5.dp
+                                )
                             }
                         }
                     }

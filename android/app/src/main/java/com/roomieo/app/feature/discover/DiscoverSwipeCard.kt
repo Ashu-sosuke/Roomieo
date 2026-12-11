@@ -163,11 +163,34 @@ fun DiscoverSwipeCard(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                // Role / Girls-only top pill
+                // Top-right Verified Pill (matching brand board)
+                if (profile.isVerified) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 28.dp, end = 14.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.94f))
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RoomieoVerifiedBadge(size = VerifiedBadgeSize.Small)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Verified",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+
+                // Role top-left pill
                 Row(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(top = 28.dp, start = 14.dp, end = 14.dp),
+                        .padding(top = 28.dp, start = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Box(
@@ -182,22 +205,6 @@ fun DiscoverSwipeCard(
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold
                         )
-                    }
-
-                    if (profile.girlsOnly) {
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(RoomieoCoralAccent.copy(alpha = 0.9f))
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = "Girls Only",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
                     }
                 }
 

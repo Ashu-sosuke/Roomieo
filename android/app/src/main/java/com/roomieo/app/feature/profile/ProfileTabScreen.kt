@@ -2,12 +2,10 @@ package com.roomieo.app.feature.profile
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,15 +34,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.roomieo.app.core.designsystem.components.RoomieoButton
-import com.roomieo.app.core.designsystem.components.RoomieoButtonVariant
-import com.roomieo.app.core.designsystem.components.RoomieoLifestyleChip
-import com.roomieo.app.core.designsystem.components.RoomieoOutlinedButton
-import com.roomieo.app.core.designsystem.components.RoomieoSectionHeader
+import com.roomieo.app.core.designsystem.components.RoomieoAvatarImage
+import com.roomieo.app.core.designsystem.components.RoomieoTextButton
 import com.roomieo.app.core.designsystem.components.RoomieoVerifiedBadge
 import com.roomieo.app.core.designsystem.components.VerifiedBadgeSize
 import com.roomieo.app.core.designsystem.icons.RoomieoIcons
@@ -59,8 +55,12 @@ fun ProfileTabScreen(
     viewModel: ProfileTabViewModel,
     onEditProfileClick: () -> Unit,
     onManageListingClick: () -> Unit,
+    onFlatmateRequestsClick: () -> Unit,
+    onMatchesClick: () -> Unit,
     onVerificationClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onSafetyClick: () -> Unit,
+    onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -70,21 +70,28 @@ fun ProfileTabScreen(
         onSwitchRole = viewModel::switchRole,
         onEditProfileClick = onEditProfileClick,
         onManageListingClick = onManageListingClick,
+        onFlatmateRequestsClick = onFlatmateRequestsClick,
+        onMatchesClick = onMatchesClick,
         onVerificationClick = onVerificationClick,
         onSettingsClick = onSettingsClick,
+        onSafetyClick = onSafetyClick,
+        onLogoutClick = onLogoutClick,
         modifier = modifier
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfileTabContent(
     uiState: ProfileTabUiState,
     onSwitchRole: () -> Unit,
     onEditProfileClick: () -> Unit,
     onManageListingClick: () -> Unit,
+    onFlatmateRequestsClick: () -> Unit,
+    onMatchesClick: () -> Unit,
     onVerificationClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onSafetyClick: () -> Unit,
+    onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val profile = uiState.profile
@@ -124,265 +131,260 @@ fun ProfileTabContent(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. User Header Card
-            Card(
-                shape = RoomieoCardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                modifier = Modifier.fillMaxWidth()
+            // 1. User Header Row (Portrait + Name + Role/Handle)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(72.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer)
-                                .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(text = profile.avatarEmoji, fontSize = 36.sp)
-                        }
+                RoomieoAvatarImage(
+                    photoResId = profile.avatarResId,
+                    name = profile.fullName,
+                    size = 72.dp,
+                    borderColor = MaterialTheme.colorScheme.primary,
+                    borderWidth = 2.dp
+                )
 
-                        Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(16.dp))
 
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "${profile.fullName}, ${profile.age}",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                if (verificationStatus == VerificationStatus.VERIFIED) {
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    RoomieoVerifiedBadge(size = VerifiedBadgeSize.Small)
-                                }
-                            }
-
-                            Text(
-                                text = "${profile.occupation} • ${profile.locality}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            // Verification Status Pill
-                            Box(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (verificationStatus == VerificationStatus.VERIFIED) {
-                                            RoomieoTheme.customColors.verifiedContainer
-                                        } else {
-                                            RoomieoCoralAccent.copy(alpha = 0.14f)
-                                        }
-                                    )
-                                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = "Verification: ${verificationStatus.displayName}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (verificationStatus == VerificationStatus.VERIFIED) {
-                                        RoomieoTheme.customColors.verified
-                                    } else {
-                                        RoomieoCoralAccent
-                                    }
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    // Profile Completion Progress
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "Profile Completion",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = "${uiState.completionPercentage}%",
-                            style = MaterialTheme.typography.labelMedium,
+                            text = "${profile.fullName}, ${profile.age}",
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
+                        if (verificationStatus == VerificationStatus.VERIFIED) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            RoomieoVerifiedBadge(size = VerifiedBadgeSize.Small)
+                        }
                     }
+
+                    Text(
+                        text = "${profile.role.name} • ${profile.locality}, ${profile.city}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
                     Spacer(modifier = Modifier.height(6.dp))
 
-                    LinearProgressIndicator(
-                        progress = { uiState.completionPercentage / 100f },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(CircleShape),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        RoomieoOutlinedButton(
-                            text = "Edit Profile",
-                            onClick = onEditProfileClick,
-                            modifier = Modifier.weight(1f)
+                    // Completion progress bar
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        LinearProgressIndicator(
+                            progress = { uiState.completionPercentage / 100f },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(6.dp)
+                                .clip(CircleShape),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
-                        RoomieoButton(
-                            text = if (verificationStatus == VerificationStatus.VERIFIED) "Verified" else "Verify Now",
-                            onClick = onVerificationClick,
-                            variant = RoomieoButtonVariant.PrimaryPurple,
-                            modifier = Modifier.weight(1f)
+                        Text(
+                            text = "${uiState.completionPercentage}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
             }
 
-            // 2. Role Switcher Card
+            // 2. Prominent Verified User Card (matching brand board)
             Card(
                 shape = RoomieoCardShape,
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoomieoCardShape)
+                    .clickable(onClick = onVerificationClick)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(18.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(RoomieoPurplePrimary.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = RoomieoIcons.VerifiedBadge,
+                            contentDescription = null,
+                            tint = RoomieoPurplePrimary,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(14.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Current Role: ${profile.role.name}",
+                            text = if (verificationStatus == VerificationStatus.VERIFIED) "Verified User" else "Verification: ${verificationStatus.displayName}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = if (profile.role == UserRole.HOST) {
-                                "Finding a flatmate for your room"
-                            } else {
-                                "Looking for a room & flatmate"
-                            },
+                            text = "College ID / Work Email • Tap to manage",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    RoomieoButton(
-                        text = if (profile.role == UserRole.HOST) "Switch to Seeker" else "Switch to Host",
+                    Text(
+                        text = "›",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            // 3. Role Switcher Pill Card
+            Card(
+                shape = RoomieoCardShape,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (profile.role == UserRole.HOST) "Host Mode (Have a Flat)" else "Seeker Mode (Need a Room)",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Same-gender matching applies in both roles",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    RoomieoTextButton(
+                        text = "Switch",
                         onClick = onSwitchRole,
-                        variant = RoomieoButtonVariant.AccentCoral
+                        color = RoomieoCoralAccent
                     )
                 }
             }
 
-            // 3. Host Listing Card
+            // 4. Clean Account Overview List (matching brand board)
             Card(
                 shape = RoomieoCardShape,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    RoomieoSectionHeader(
-                        title = "Your Room Listing",
-                        actionText = "Manage",
-                        onActionClick = onManageListingClick
+                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                    ProfileMenuItem(
+                        icon = RoomieoIcons.Person,
+                        title = "My Profile & Preferences",
+                        onClick = onEditProfileClick
                     )
-                    val listing = uiState.listing
-                    if (listing != null) {
-                        Text(
-                            text = "${listing.flatType.displayName} • ${listing.roomType.displayName} in ${listing.area}",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = "Rent Share: ₹${listing.rentShare}/mo • Available ${listing.availableDate}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        Text(
-                            text = "Have a spare room? Post your flat details and landlord rules to attract compatible flatmates.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    RoomieoOutlinedButton(
-                        text = if (listing != null) "Edit & Preview Listing" else "Create Room Listing",
-                        onClick = onManageListingClick,
-                        modifier = Modifier.fillMaxWidth()
+                    MenuDivider()
+                    ProfileMenuItem(
+                        icon = RoomieoIcons.Home,
+                        title = if (uiState.listing != null) "My Listing (${uiState.listing.area})" else "Post Room Listing",
+                        onClick = onManageListingClick
+                    )
+                    MenuDivider()
+                    ProfileMenuItem(
+                        icon = RoomieoIcons.Search,
+                        title = "Flatmate Requests",
+                        onClick = onFlatmateRequestsClick
+                    )
+                    MenuDivider()
+                    ProfileMenuItem(
+                        icon = RoomieoIcons.HeartOutline,
+                        title = "My Matches",
+                        onClick = onMatchesClick
+                    )
+                    MenuDivider()
+                    ProfileMenuItem(
+                        icon = RoomieoIcons.Settings,
+                        title = "Settings & Dark Mode",
+                        onClick = onSettingsClick
+                    )
+                    MenuDivider()
+                    ProfileMenuItem(
+                        icon = RoomieoIcons.Lock,
+                        title = "Safety & Privacy",
+                        onClick = onSafetyClick
+                    )
+                    MenuDivider()
+                    ProfileMenuItem(
+                        icon = RoomieoIcons.Close,
+                        title = "Log Out",
+                        isDestructive = true,
+                        onClick = onLogoutClick
                     )
                 }
             }
-
-            // 4. Lifestyle & Preferences Summary
-            Card(
-                shape = RoomieoCardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    RoomieoSectionHeader(
-                        title = "Lifestyle & Preferences",
-                        actionText = "Edit",
-                        onActionClick = onEditProfileClick
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        profile.lifestyle.food?.let {
-                            RoomieoLifestyleChip(text = it.displayName, emoji = it.emoji, isSelected = true)
-                        }
-                        profile.lifestyle.sleepSchedule?.let {
-                            RoomieoLifestyleChip(text = it.displayName, emoji = it.emoji, isSelected = false)
-                        }
-                        profile.lifestyle.smoking?.let {
-                            RoomieoLifestyleChip(text = "Smoking: ${it.displayName}", emoji = it.emoji)
-                        }
-                        RoomieoLifestyleChip(
-                            text = "Budget: ₹${profile.preferences.minBudget}–₹${profile.preferences.maxBudget}",
-                            isSelected = true
-                        )
-                        RoomieoLifestyleChip(
-                            text = "Preferred: ${profile.preferences.preferredGender}",
-                            isSelected = false
-                        )
-                    }
-                }
-            }
-
-            // 5. Settings & Safety Entry
-            RoomieoOutlinedButton(
-                text = "Settings, Privacy & Safety",
-                onClick = onSettingsClick,
-                leadingIcon = RoomieoIcons.Settings,
-                modifier = Modifier.fillMaxWidth()
-            )
 
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
+}
+
+@Composable
+private fun ProfileMenuItem(
+    icon: ImageVector,
+    title: String,
+    isDestructive: Boolean = false,
+    onClick: () -> Unit
+) {
+    val tint = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(modifier = Modifier.width(14.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            color = tint,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = "›",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun MenuDivider() {
+    HorizontalDivider(
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+        modifier = Modifier.padding(horizontal = 18.dp)
+    )
 }
 
 @Preview(name = "Profile Tab - Light", showBackground = true)
@@ -395,8 +397,12 @@ private fun ProfileTabScreenPreview() {
             onSwitchRole = {},
             onEditProfileClick = {},
             onManageListingClick = {},
+            onFlatmateRequestsClick = {},
+            onMatchesClick = {},
             onVerificationClick = {},
-            onSettingsClick = {}
+            onSettingsClick = {},
+            onSafetyClick = {},
+            onLogoutClick = {}
         )
     }
 }

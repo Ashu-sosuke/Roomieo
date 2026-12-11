@@ -40,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -50,6 +52,7 @@ import com.roomieo.app.core.designsystem.components.RoomieoButtonVariant
 import com.roomieo.app.core.designsystem.components.RoomieoEmptyState
 import com.roomieo.app.core.designsystem.components.RoomieoErrorState
 import com.roomieo.app.core.designsystem.components.RoomieoLoadingState
+import com.roomieo.app.core.designsystem.components.RoomieoLogoMark
 import com.roomieo.app.core.designsystem.components.RoomieoOutlinedButton
 import com.roomieo.app.core.designsystem.icons.RoomieoIcons
 import com.roomieo.app.core.designsystem.theme.RoomieoCoralAccent
@@ -162,13 +165,17 @@ fun DiscoverContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Brand wordmark
-                Text(
-                    text = "Roomieo",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                // Brand Logo + Wordmark
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RoomieoLogoMark(size = 28.dp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Roomieo",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
 
                 // City / Area Pill
                 val areaLabel = when {
@@ -322,7 +329,8 @@ fun DiscoverContent(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Bottom Action Buttons: SKIP / DETAILS / LIKE
+                    val haptic = LocalHapticFeedback.current
+                    // Bottom Action Buttons: SKIP / DETAILS / LIKE with haptic feedback
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -332,7 +340,10 @@ fun DiscoverContent(
                     ) {
                         // SKIP
                         OutlinedIconButton(
-                            onClick = { onSwipe(SwipeDirection.SKIP) },
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSwipe(SwipeDirection.SKIP)
+                            },
                             modifier = Modifier.size(60.dp),
                             shape = CircleShape
                         ) {
@@ -355,7 +366,10 @@ fun DiscoverContent(
 
                         // LIKE (Coral CTA)
                         FilledIconButton(
-                            onClick = { onSwipe(SwipeDirection.LIKE) },
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onSwipe(SwipeDirection.LIKE)
+                            },
                             modifier = Modifier.size(60.dp),
                             shape = CircleShape,
                             colors = IconButtonDefaults.filledIconButtonColors(

@@ -1,5 +1,6 @@
 package com.roomieo.app.core.data.repository
 
+import com.roomieo.app.R
 import com.roomieo.app.core.model.Gender
 import com.roomieo.app.core.model.UserProfile
 import com.roomieo.app.core.model.UserRole
@@ -26,6 +27,7 @@ class MockProfileRepository : ProfileRepository {
         city = "Dehradun",
         locality = "Rajpur Road",
         avatarEmoji = "👨‍💻",
+        avatarResId = R.drawable.avatar_male_1,
         bio = "Final year CS student. Love tech, weekend football and early morning tea.",
         interests = setOf("Tech", "Fitness", "Gaming", "Travel"),
         lookingForVibe = setOf("Friendly flatmate", "Peaceful environment"),

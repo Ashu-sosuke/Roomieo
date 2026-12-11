@@ -59,7 +59,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roomieo.app.core.designsystem.components.RoomieoAvatarImage
 import com.roomieo.app.core.designsystem.components.RoomieoButton
+import com.roomieo.app.core.designsystem.components.RoomieoAvatarImage
 import com.roomieo.app.core.designsystem.components.RoomieoButtonVariant
 import com.roomieo.app.core.designsystem.components.RoomieoDialog
 import com.roomieo.app.core.designsystem.components.RoomieoVerifiedBadge
@@ -170,15 +172,11 @@ fun ChatContent(
                                     .clickable { onOpenProfileDetail(profile.id) }
                                     .padding(vertical = 4.dp, horizontal = 4.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(text = profile.avatarEmoji, fontSize = 20.sp)
-                                }
+                                RoomieoAvatarImage(
+                                    photoResId = profile.avatarResId,
+                                    name = profile.fullName,
+                                    size = 40.dp
+                                )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -194,9 +192,9 @@ fun ChatContent(
                                         }
                                     }
                                     Text(
-                                        text = "${profile.area} • View profile",
+                                        text = "Online • ${profile.area}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = com.roomieo.app.core.designsystem.theme.RoomieoSuccess
                                     )
                                 }
                             }
@@ -258,7 +256,7 @@ fun ChatContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "🔒 Your phone number is private.",
+                        text = "Your number stays private. Chat opens only after a mutual match.",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer

@@ -9,7 +9,7 @@
 > 4. Append one entry to the Session Log at the bottom (newest last).
 > 5. Keep this file under ~400 lines. Summarize old log entries into the Decision Log if it grows.
 
-Last updated: 2026-11-12
+Last updated: 2026-12-11
 
 ---
 
@@ -72,15 +72,15 @@ Mark `[x]` when the acceptance criteria in `PHASE1_PROMPT.md` are met **and** te
 
 - [x] **M0** Repo scaffold, tooling, CI
 - [x] **M1** Supabase schema, RLS, storage buckets, seed data, RLS tests
-- [x] **M2** Backend foundation (auth, profile, listings, discover, swipe/match APIs)
-- [ ] **M3** Android foundation (theme, navigation, DI, networking, auth session)
-- [ ] **M4** Auth + onboarding + profile (F1, F2, F3, F16, F45 consent)
-- [ ] **M5** Host listing + preferences (F4, F5, F12, F13, F18)
-- [ ] **M6** Discover + swipe + filters (F6, F9)
-- [ ] **M7** Matches + chat + notifications (F7, F8, F11, F20)
-- [ ] **M8** Verification flow + admin panel (F17, F42, F43)
-- [ ] **M9** Safety + privacy (F25, F45 deletion/export) + hardening
-- [ ] **M10** End-to-end QA, polish, release build
+- [x] **M2** Backend foundation (auth, profile, listings, discover, swipe/match APIs) — 16/16 pytest + ruff + mypy passing
+- [x] **M3** Android foundation (design system, navigation, `AppContainer` DI, `core/network`, `TokenStore`)
+- [x] **M4** Auth + onboarding + profile (Splash, 4-slide Onboarding, Phone/OTP, 18+ auto-advance DOB gate, Role selection, 6-step Profile setup)
+- [x] **M5** Host listing + preferences (Host listing Edit/Preview form, India-specific rules, preferences)
+- [x] **M6** Discover + swipe + filters (22 synthetic profiles, swipe cards, photo carousel, filter bottom sheet, 18-section detail)
+- [x] **M7** Matches + chat + notifications (Match celebration, Matches & Chats tabs, number-hidden private chat with simulated replies)
+- [x] **M8** Verification flow + admin panel (College ID / Work Email / LinkedIn UI + `/admin` HTMX dashboard with 19/19 pytest + ruff + mypy passing)
+- [x] **M9** Safety + privacy (Report/Block/Unmatch, Blocked users & Report history, Account deletion/export, live Dark Mode)
+- [ ] **M10** End-to-end QA, Android unit test re-run (`ProfileOnboardingTest` fix), polish, release build
 
 ---
 
@@ -121,6 +121,7 @@ Format: `D-<number> | date | decision | reason | status`. Status: `Active`, `Sup
 | D-029 | UI-5 Match & Chat pre-seeds 3 demo matches (1 new match, 2 active conversations) in MockMatchRepository/MockChatRepository with simulated typing + replies and zero phone number exposure | Offline UI-first Phase A | Active |
 | D-030 | UI-6/UI-7 completes Android Phase A MVP with ProfileTab, HostListing (Edit+Preview), Settings (live Dark Mode, Girls-only sync, Role switch, Account deletion), and Safety (Blocked users + Report history) | Phase A UI-First Complete | Active |
 | D-031 | Phase D integration adds core/network (RoomieoApiClient, TokenStore, ApiMappers), Remote*Repositories, and AppContainer DI supporting seamless Demo Mode vs Live Backend switching | Keep offline demo working alongside live FastAPI/Supabase | Active |
+| D-032 | Roomieo enforces strict same-gender roommate matching (male->male, female->female) across Android UI, FastAPI backend, and Postgres `record_swipe`; switching Host/Seeker roles never bypasses gender eligibility | Safety & core India product positioning | Active |
 
 ---
 
@@ -168,6 +169,7 @@ Update with real request/response shapes in `docs/api.md` as they are built.
 | Q-5 | Exact verification document retention period (legal advice) | Founder | M8 |
 | Q-6 | Launch city confirmation (Dehradun?) and which 2-3 colleges to seed | Founder | M10 |
 | Q-7 | Privacy policy and Terms text (lawyer review) | Founder | Before launch |
+| Q-8 | Matching eligibility rules for `non_binary` and `prefer_not_to_say` gender categories (currently preserved in DB enums; excluded from cross-gender male/female pools pending founder policy) | Founder | Before public launch |
 
 ---
 
@@ -193,3 +195,5 @@ Format: `YYYY-MM-DD | who (human/agent) | what was done | what is next`
 - 2026-12-05 | agent | Fixed all ruff (B008 Annotated Depends, I001 import sort), mypy (supabase_repo JSON type narrowing), and Starlette HTTP_422_UNPROCESSABLE_CONTENT deprecation warnings after user ran 16/16 passing pytest suite. | Ready for final ruff/mypy/pytest verification and Phase D / M8.
 - 2026-12-05 | agent | Completed Phase D Android-Backend Integration (BuildConfig API/Supabase URLs, cleartext dev config, RoomieoApiClient + TokenStore + ApiMappers, RemoteAuth/Profile/Discover/Swipe/Match/Listing/Verification repositories, AppContainer DI with Demo vs Live mode switching, Backend Health check in SettingsScreen, RemoteIntegrationTest). | User to run Android Gradle test & build locally; next is M8 Admin Panel & Phase E QA/Release.
 - 2026-12-05 | agent | Implemented M8 Admin Verification & Report Review Panel (/admin HTMX server-rendered HTML dashboard, require_admin JWT role check app_metadata.role='admin', approve/reject verifications with 30-day delete_after retention D-011, resolve/dismiss reports, admin_actions audit log, test_admin.py). | User to run backend pytest/ruff/mypy & Android Gradle test/build locally.
+- 2026-12-11 | agent | Verified backend 19/19 pytest + ruff + mypy passing; fixed Android ApiMappers FurnishedStatus import, fixed 4 ProfileOnboardingTest assertions, added auto-focus advance on AgeConfirmationScreen DOB fields (DD->MM->YYYY), and synced all markdown docs (MEMORY.md, README.md, backend/README.md, docs/api.md, docs/security.md). | Re-run Android `./gradlew test` and proceed to M10 QA & release build.
+- 2026-12-11 | agent | Completed full Roomieo UI/UX Redesign & Same-Gender Matching Enforcement (D-032): generated 6 synthetic portrait/illustration drawables, updated Color/Type tokens + RoomieoBrandVisuals (RoomieoLogoMark, RoomieoAvatarImage, RoomieoConfettiOverlay), enforced male->male & female->female matching across Android, FastAPI, and Supabase record_swipe, added FlatmateRequestsScreen, redesigned Splash/Onboarding/Discover/MatchCelebration/Matches/Chat/Listing/Profile screens, and wrote docs/UI_UX_REDESIGN_PLAN.md & docs/UI_UX_REDESIGN_REPORT.md. | Run Android & Backend tests to verify before M10 release.

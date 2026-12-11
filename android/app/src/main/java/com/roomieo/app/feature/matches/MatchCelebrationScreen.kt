@@ -45,8 +45,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roomieo.app.core.designsystem.components.RoomieoAvatarImage
 import com.roomieo.app.core.designsystem.components.RoomieoButton
 import com.roomieo.app.core.designsystem.components.RoomieoButtonVariant
+import com.roomieo.app.core.designsystem.components.RoomieoConfettiOverlay
 import com.roomieo.app.core.designsystem.components.RoomieoLifestyleChip
 import com.roomieo.app.core.designsystem.components.RoomieoOutlinedButton
 import com.roomieo.app.core.designsystem.components.RoomieoVerifiedBadge
@@ -67,7 +69,8 @@ fun MatchCelebrationScreen(
     matchedProfile: DiscoverProfile,
     onSendMessageClick: () -> Unit,
     onKeepDiscoveringClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currentUserAvatarResId: Int? = null
 ) {
     val entranceScale = remember { Animatable(0.85f) }
     val entranceAlpha = remember { Animatable(0f) }
@@ -94,198 +97,172 @@ fun MatchCelebrationScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 24.dp, vertical = 28.dp)
-                .scale(entranceScale.value)
-                .alpha(entranceAlpha.value),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
         ) {
-            // Subtle celebratory badge
-            Box(
+            RoomieoConfettiOverlay()
+
+            Column(
                 modifier = Modifier
-                    .clip(CircleShape)
-                    .background(RoomieoCoralAccent.copy(alpha = 0.14f))
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp, vertical = 28.dp)
+                    .scale(entranceScale.value)
+                    .alpha(entranceAlpha.value),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Text(
-                    text = "✨ Mutual Match",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = RoomieoCoralAccent
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "It's a match!",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = "You both want to connect.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(36.dp))
-
-            // Side-by-side Avatars with animated Coral Heart
-            Box(
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Current User Avatar
-                    Box(
-                        modifier = Modifier
-                            .size(112.dp)
-                            .offset(x = 12.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(RoomieoPurplePrimary, RoomieoPurpleDark)
-                                )
-                            )
-                            .border(4.dp, MaterialTheme.colorScheme.background, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(text = currentUserAvatarEmoji, fontSize = 52.sp)
-                    }
-
-                    // Matched User Avatar
-                    Box(
-                        modifier = Modifier
-                            .size(112.dp)
-                            .offset(x = (-12).dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(RoomieoCoralAccent, RoomieoPurplePrimary)
-                                )
-                            )
-                            .border(4.dp, MaterialTheme.colorScheme.background, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(text = matchedProfile.avatarEmoji, fontSize = 52.sp)
-                    }
-                }
-
-                // Pulsing Heart Centerpiece
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .scale(heartScale)
                         .clip(CircleShape)
-                        .background(RoomieoCoralAccent)
-                        .border(3.dp, MaterialTheme.colorScheme.background, CircleShape),
-                    contentAlignment = Alignment.Center
+                        .background(RoomieoCoralAccent.copy(alpha = 0.14f))
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
                 ) {
-                    Icon(
-                        imageVector = RoomieoIcons.Heart,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp)
+                    Text(
+                        text = "Mutual Match",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = RoomieoCoralAccent
                     )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            // Matched User Name + Verified Badge
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
                 Text(
-                    text = "${matchedProfile.fullName}, ${matchedProfile.age}",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    text = "It's a Match!",
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
                 )
-                if (matchedProfile.isVerified) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    RoomieoVerifiedBadge(size = VerifiedBadgeSize.Medium)
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = "You both liked each other. Start getting to know your future flatmate.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // Side-by-side Same-Gender Portrait Photos with Pulsing Heart
+                Box(contentAlignment = Alignment.Center) {
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RoomieoAvatarImage(
+                            photoResId = currentUserAvatarResId,
+                            name = "You",
+                            size = 112.dp,
+                            borderColor = MaterialTheme.colorScheme.background,
+                            borderWidth = 4.dp,
+                            modifier = Modifier.offset(x = 12.dp)
+                        )
+                        RoomieoAvatarImage(
+                            photoResId = matchedProfile.avatarResId,
+                            name = matchedProfile.fullName,
+                            size = 112.dp,
+                            borderColor = MaterialTheme.colorScheme.background,
+                            borderWidth = 4.dp,
+                            modifier = Modifier.offset(x = (-12).dp)
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .scale(heartScale)
+                            .clip(CircleShape)
+                            .background(RoomieoCoralAccent)
+                            .border(3.dp, MaterialTheme.colorScheme.background, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = RoomieoIcons.Heart,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
-            }
 
-            Text(
-                text = "${matchedProfile.occupation} • ${matchedProfile.area}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                Spacer(modifier = Modifier.height(24.dp))
 
-            Spacer(modifier = Modifier.height(20.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "${matchedProfile.fullName}, ${matchedProfile.age}",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (matchedProfile.isVerified) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        RoomieoVerifiedBadge(size = VerifiedBadgeSize.Medium)
+                    }
+                }
 
-            // Lifestyle compatibility tags
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                RoomieoLifestyleChip(
-                    text = matchedProfile.foodPreference.displayName,
-                    emoji = matchedProfile.foodPreference.emoji,
-                    isSelected = true
+                Text(
+                    text = "${matchedProfile.occupation} • ${matchedProfile.area}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                RoomieoLifestyleChip(
-                    text = matchedProfile.sleepSchedule.displayName,
-                    emoji = matchedProfile.sleepSchedule.emoji,
-                    isSelected = true
-                )
-                if (matchedProfile.smoking == SmokingPreference.NEVER) {
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     RoomieoLifestyleChip(
-                        text = "Non-smoker",
-                        emoji = "🚭",
+                        text = matchedProfile.foodPreference.displayName,
                         isSelected = true
                     )
+                    RoomieoLifestyleChip(
+                        text = matchedProfile.sleepSchedule.displayName,
+                        isSelected = true
+                    )
+                    if (matchedProfile.smoking == SmokingPreference.NEVER) {
+                        RoomieoLifestyleChip(
+                            text = "Non-smoker",
+                            isSelected = true
+                        )
+                    }
                 }
-                RoomieoLifestyleChip(
-                    text = matchedProfile.cleanliness.displayName,
-                    emoji = matchedProfile.cleanliness.emoji,
-                    isSelected = false
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                RoomieoButton(
+                    text = "Send a Message",
+                    onClick = onSendMessageClick,
+                    leadingIcon = RoomieoIcons.Chat,
+                    variant = RoomieoButtonVariant.PrimaryPurple,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                RoomieoOutlinedButton(
+                    text = "Keep Swiping",
+                    onClick = onKeepDiscoveringClick,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = "Your number stays private.",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
-            Spacer(modifier = Modifier.height(36.dp))
-
-            // Send a Message CTA
-            RoomieoButton(
-                text = "Send a message",
-                onClick = onSendMessageClick,
-                leadingIcon = RoomieoIcons.Chat,
-                variant = RoomieoButtonVariant.AccentCoral,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Keep Discovering
-            RoomieoOutlinedButton(
-                text = "Keep discovering",
-                onClick = onKeepDiscoveringClick,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "🔒 Your phone number is private.",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

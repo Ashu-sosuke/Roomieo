@@ -4,6 +4,7 @@ from fastapi import status
 
 from app.core.errors import AppError
 from app.models.schemas import (
+    Gender,
     MatchesListResponse,
     MatchResponse,
     MatchStatus,
@@ -47,6 +48,14 @@ class SwipeMatchService:
                 code="TARGET_NOT_FOUND",
                 message="Target user not found.",
                 status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        # D-032: Enforce strict same-gender matching
+        if me["gender"] not in (Gender.MALE.value, Gender.FEMALE.value) or target["gender"] != me["gender"]:
+            raise AppError(
+                code="SAME_GENDER_REQUIRED",
+                message="Roomieo supports same-gender flatmate matching only.",
+                status_code=status.HTTP_403_FORBIDDEN,
             )
 
         blocked_ids = await self.repo.get_blocked_user_ids(user_id)

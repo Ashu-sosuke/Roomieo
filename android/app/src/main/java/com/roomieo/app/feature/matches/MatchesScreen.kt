@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roomieo.app.core.designsystem.components.RoomieoAvatarImage
 import com.roomieo.app.core.designsystem.components.RoomieoEmptyState
 import com.roomieo.app.core.designsystem.components.RoomieoErrorState
 import com.roomieo.app.core.designsystem.components.RoomieoLoadingState
@@ -245,16 +246,13 @@ private fun NewMatchAvatarCard(
             .padding(vertical = 4.dp)
     ) {
         Box {
-            Box(
-                modifier = Modifier
-                    .size(70.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .border(2.dp, RoomieoCoralAccent, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(text = item.profile.avatarEmoji, fontSize = 32.sp)
-            }
+            RoomieoAvatarImage(
+                photoResId = item.profile.avatarResId,
+                name = item.profile.fullName,
+                size = 70.dp,
+                borderColor = RoomieoCoralAccent,
+                borderWidth = 2.dp
+            )
 
             if (item.profile.isVerified) {
                 Box(modifier = Modifier.align(Alignment.BottomEnd)) {
@@ -304,15 +302,21 @@ fun RoomieoMatchCard(
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Avatar
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(text = item.profile.avatarEmoji, fontSize = 28.sp)
+            // Avatar + Online Dot
+            Box {
+                RoomieoAvatarImage(
+                    photoResId = item.profile.avatarResId,
+                    name = item.profile.fullName,
+                    size = 56.dp
+                )
+                Box(
+                    modifier = Modifier
+                        .size(13.dp)
+                        .align(Alignment.BottomEnd)
+                        .clip(CircleShape)
+                        .background(com.roomieo.app.core.designsystem.theme.RoomieoSuccess)
+                        .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                )
             }
 
             Spacer(modifier = Modifier.width(14.dp))

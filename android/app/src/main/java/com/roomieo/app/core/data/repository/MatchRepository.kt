@@ -20,19 +20,22 @@ interface MatchRepository {
 }
 
 class MockMatchRepository(
-    private val discoverRepository: DiscoverRepository = MockDiscoverRepository.instance
+    private val discoverRepository: DiscoverRepository = MockDiscoverRepository.instance,
+    private val profileRepository: ProfileRepository = MockProfileRepository.instance
 ) : MatchRepository {
 
     private val initialMatches: List<MatchItem> = buildList {
-        val riya = MockDiscoverData.profiles.firstOrNull { it.fullName == "Riya" }
-        val kabir = MockDiscoverData.profiles.firstOrNull { it.fullName == "Kabir" }
-        val tanya = MockDiscoverData.profiles.firstOrNull { it.fullName == "Tanya" }
+        val myGender = profileRepository.currentProfile.value.gender
+        val sameGenderPool = MockDiscoverData.profiles.filter { it.gender == myGender }
+        val firstNew = sameGenderPool.getOrNull(0)
+        val secondChat = sameGenderPool.firstOrNull { it.fullName == "Kabir" } ?: sameGenderPool.getOrNull(1)
+        val thirdChat = sameGenderPool.firstOrNull { it.fullName == "Siddharth" } ?: sameGenderPool.getOrNull(2)
 
-        if (riya != null) {
+        if (firstNew != null) {
             add(
                 MatchItem(
-                    id = "match-${riya.id}",
-                    profile = riya,
+                    id = "match-${firstNew.id}",
+                    profile = firstNew,
                     matchedAtLabel = "Just now",
                     lastMessage = null,
                     lastMessageTime = null,
@@ -40,11 +43,11 @@ class MockMatchRepository(
                 )
             )
         }
-        if (kabir != null) {
+        if (secondChat != null) {
             add(
                 MatchItem(
-                    id = "match-${kabir.id}",
-                    profile = kabir,
+                    id = "match-${secondChat.id}",
+                    profile = secondChat,
                     matchedAtLabel = "Yesterday",
                     lastMessage = "Hey! Are you still looking around Jakhan?",
                     lastMessageTime = "10:42 AM",
@@ -52,11 +55,11 @@ class MockMatchRepository(
                 )
             )
         }
-        if (tanya != null) {
+        if (thirdChat != null) {
             add(
                 MatchItem(
-                    id = "match-${tanya.id}",
-                    profile = tanya,
+                    id = "match-${thirdChat.id}",
+                    profile = thirdChat,
                     matchedAtLabel = "2 days ago",
                     lastMessage = "Sure, Saturday afternoon works for a flat visit.",
                     lastMessageTime = "Yesterday",

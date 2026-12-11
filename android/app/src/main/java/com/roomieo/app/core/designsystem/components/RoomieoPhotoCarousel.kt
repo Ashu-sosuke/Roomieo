@@ -1,6 +1,7 @@
 package com.roomieo.app.core.designsystem.components
 
 import android.content.res.Configuration
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,11 +29,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.roomieo.app.core.designsystem.icons.RoomieoIcons
 import com.roomieo.app.core.designsystem.theme.RoomieoBackgroundDark
 import com.roomieo.app.core.designsystem.theme.RoomieoCoralAccent
 import com.roomieo.app.core.designsystem.theme.RoomieoCoralDark
@@ -54,7 +58,7 @@ fun RoomieoPhotoCarousel(
             PhotoSlide(
                 title = "Roomieo Profile",
                 subtitle = "Verified Member",
-                emoji = "👤",
+                emoji = "",
                 theme = PhotoSlideTheme.PURPLE_VIBE
             )
         )
@@ -88,14 +92,31 @@ fun RoomieoPhotoCarousel(
                 }
             }
     ) {
-        // Decorative subtle circle aura
-        Box(
-            modifier = Modifier
-                .size(210.dp)
-                .align(Alignment.Center)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.12f))
-        )
+        if (currentSlide.imageResId != null) {
+            Image(
+                painter = painterResource(id = currentSlide.imageResId),
+                contentDescription = currentSlide.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            // Subtle vector fallback when no drawable photo is attached
+            Box(
+                modifier = Modifier
+                    .size(180.dp)
+                    .align(Alignment.Center)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = RoomieoIcons.Person,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size(64.dp)
+                )
+            }
+        }
 
         // Top Story-style progress bars
         if (safeSlides.size > 1) {
@@ -113,44 +134,26 @@ fun RoomieoPhotoCarousel(
                             .height(3.5.dp)
                             .clip(CircleShape)
                             .background(
-                                if (index == currentIndex) Color.White else Color.White.copy(alpha = 0.35f)
+                                if (index == currentIndex) Color.White else Color.White.copy(alpha = 0.4f)
                             )
                     )
                 }
             }
         }
 
-        // Slide Visual Content
-        Column(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        // Slide caption pill (only when non-photo or secondary slide)
+        if (currentSlide.imageResId == null || currentIndex > 0) {
             Box(
                 modifier = Modifier
-                    .size(116.dp)
+                    .align(Alignment.TopStart)
+                    .padding(top = 30.dp, start = 14.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.22f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = currentSlide.emoji,
-                    fontSize = 58.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Box(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.24f))
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
+                    .background(Color.Black.copy(alpha = 0.42f))
+                    .padding(horizontal = 12.dp, vertical = 5.dp)
             ) {
                 Text(
                     text = currentSlide.subtitle,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = Color.White,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center
@@ -158,17 +161,17 @@ fun RoomieoPhotoCarousel(
             }
         }
 
-        // Bottom dark scrim for legible text overlay
+        // Bottom subtle scrim for legible text overlay
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(180.dp)
+                .height(140.dp)
                 .align(Alignment.BottomCenter)
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
                             Color.Transparent,
-                            Color.Black.copy(alpha = 0.72f)
+                            Color.Black.copy(alpha = 0.55f)
                         )
                     )
                 )
@@ -183,8 +186,8 @@ private fun RoomieoPhotoCarouselPreview() {
     RoomieoTheme {
         RoomieoPhotoCarousel(
             slides = listOf(
-                PhotoSlide("Aarav • 22", "CS Student at Graphic Era", "👨‍💻", PhotoSlideTheme.PURPLE_VIBE),
-                PhotoSlide("The Space", "2 BHK • Clement Town", "🏠", PhotoSlideTheme.CORAL_WARM)
+                PhotoSlide("Aarav • 22", "CS Student at Graphic Era", "", PhotoSlideTheme.PURPLE_VIBE),
+                PhotoSlide("The Space", "2 BHK • Clement Town", "", PhotoSlideTheme.CORAL_WARM)
             ),
             modifier = Modifier
                 .fillMaxWidth()

@@ -17,6 +17,8 @@ val RoomieoCoralDark = Color(0xFFE05835)
 
 val RoomieoLightBackground = Color(0xFFF8F7FF)
 val RoomieoDarkText = Color(0xFF1F1B3A)
+val RoomieoMuted = Color(0xFF77718F)
+val RoomieoBorder = Color(0xFFE9E3F5)
 
 // ==========================================
 // DERIVED SURFACE & CONTAINER TOKENS (LIGHT)
@@ -27,10 +29,10 @@ val RoomieoPurpleContainerLight = Color(0xFFEDE9FE)
 val RoomieoOnPurpleContainerLight = Color(0xFF3B0764)
 val RoomieoCoralContainerLight = Color(0xFFFFEBE5)
 val RoomieoOnCoralContainerLight = Color(0xFF7C1D06)
-val RoomieoOutlineLight = Color(0xFFE4E1EE)
+val RoomieoOutlineLight = RoomieoBorder
 val RoomieoOutlineVariantLight = Color(0xFFF0EDF7)
-val RoomieoTextPrimaryLight = Color(0xFF1F1B3A)
-val RoomieoTextSecondaryLight = Color(0xFF6A6582)
+val RoomieoTextPrimaryLight = RoomieoDarkText
+val RoomieoTextSecondaryLight = RoomieoMuted
 val RoomieoTextTertiaryLight = Color(0xFF9E99B4)
 
 // ==========================================
@@ -64,9 +66,9 @@ val RoomieoWarning = Color(0xFFF59E0B)
 val RoomieoWarningContainer = Color(0xFFFEF3C7)
 val RoomieoOnWarningContainer = Color(0xFF92400E)
 
-val RoomieoVerified = Color(0xFF0EA5E9)
-val RoomieoVerifiedContainer = Color(0xFFE0F2FE)
-val RoomieoOnVerifiedContainer = Color(0xFF0369A1)
+val RoomieoVerified = Color(0xFF5B21B6)
+val RoomieoVerifiedContainer = Color(0xFFEDE9FE)
+val RoomieoOnVerifiedContainer = Color(0xFF3B0764)
 
 // ==========================================
 // EXTENDED CUSTOM BRAND PALETTE
@@ -83,7 +85,8 @@ data class RoomieoCustomColors(
     val success: Color = RoomieoSuccess,
     val warning: Color = RoomieoWarning,
     val textSecondary: Color = RoomieoTextSecondaryLight,
-    val textTertiary: Color = RoomieoTextTertiaryLight
+    val textTertiary: Color = RoomieoTextTertiaryLight,
+    val border: Color = RoomieoBorder
 )
 
 val LocalRoomieoCustomColors = staticCompositionLocalOf { RoomieoCustomColors() }

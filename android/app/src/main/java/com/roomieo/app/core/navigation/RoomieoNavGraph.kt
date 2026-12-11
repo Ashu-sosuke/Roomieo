@@ -30,6 +30,7 @@ import com.roomieo.app.feature.onboarding.RoleSelectionScreen
 import com.roomieo.app.feature.profile.ProfileTabViewModel
 import com.roomieo.app.feature.profile.onboarding.ProfileCompletionSuccessScreen
 import com.roomieo.app.feature.profile.onboarding.ProfileOnboardingScreen
+import com.roomieo.app.feature.requests.FlatmateRequestsScreen
 import com.roomieo.app.feature.safety.SafetyScreen
 import com.roomieo.app.feature.settings.SettingsScreen
 import com.roomieo.app.feature.splash.SplashNavigationEvent
@@ -210,8 +211,19 @@ fun RoomieoNavGraph(
                 onManageListing = {
                     navController.navigate(Screen.HostListing.route)
                 },
+                onOpenFlatmateRequests = {
+                    navController.navigate(Screen.FlatmateRequests.route)
+                },
                 onOpenSettings = {
                     navController.navigate(Screen.Settings.route)
+                },
+                onOpenSafety = {
+                    navController.navigate(Screen.Safety.route)
+                },
+                onLogout = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
                 }
             )
         }
@@ -259,6 +271,7 @@ fun RoomieoNavGraph(
             if (matchedProfile != null) {
                 MatchCelebrationScreen(
                     currentUserAvatarEmoji = currentUser.avatarEmoji,
+                    currentUserAvatarResId = currentUser.avatarResId,
                     matchedProfile = matchedProfile,
                     onSendMessageClick = {
                         val match = MockMatchRepository.instance.addMatch(matchedProfile)
@@ -294,6 +307,16 @@ fun RoomieoNavGraph(
         composable(route = Screen.HostListing.route) {
             HostListingScreen(
                 onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        // 13b. Flatmate Requests Screen
+        composable(route = Screen.FlatmateRequests.route) {
+            FlatmateRequestsScreen(
+                onBackClick = { navController.popBackStack() },
+                onOpenProfileDetail = { profileId ->
+                    navController.navigate(Screen.ProfileDetail.createRoute(profileId))
+                }
             )
         }
 

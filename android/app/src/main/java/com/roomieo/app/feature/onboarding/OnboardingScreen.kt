@@ -1,9 +1,7 @@
 package com.roomieo.app.feature.onboarding
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +18,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,15 +31,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.roomieo.app.R
 import com.roomieo.app.core.designsystem.components.RoomieoButton
 import com.roomieo.app.core.designsystem.components.RoomieoButtonVariant
+import com.roomieo.app.core.designsystem.components.RoomieoLogoMark
 import com.roomieo.app.core.designsystem.components.RoomieoTextButton
 import com.roomieo.app.core.designsystem.icons.RoomieoIcons
 import com.roomieo.app.core.designsystem.theme.RoomieoCardShape
@@ -51,44 +53,29 @@ import kotlinx.coroutines.launch
 data class OnboardingSlide(
     val title: String,
     val description: String,
-    val icon: ImageVector,
-    val emoji: String,
-    val badgeText: String,
-    val accentColor: Color
+    val badgeText: String
 )
 
 val onboardingSlides = listOf(
     OnboardingSlide(
         title = "Meet your kind of people",
         description = "Find flatmates who match your lifestyle, not just your budget.",
-        icon = RoomieoIcons.Person,
-        emoji = "🤝",
-        badgeText = "Person-First Discovery",
-        accentColor = RoomieoPurplePrimary
+        badgeText = "Person-First Discovery"
     ),
     OnboardingSlide(
         title = "Your vibe matters",
         description = "Compare food preferences, routines, habits and living styles.",
-        icon = RoomieoIcons.Heart,
-        emoji = "✨",
-        badgeText = "Lifestyle Compatibility",
-        accentColor = RoomieoCoralAccent
+        badgeText = "Lifestyle Compatibility"
     ),
     OnboardingSlide(
         title = "Find a space together",
         description = "Like each other, match, and chat privately.",
-        icon = RoomieoIcons.Home,
-        emoji = "🏠",
-        badgeText = "Swipe & Match",
-        accentColor = RoomieoPurplePrimary
+        badgeText = "Swipe & Match"
     ),
     OnboardingSlide(
         title = "Safer connections",
         description = "Verified profiles. Private conversations. Better decisions.",
-        icon = RoomieoIcons.VerifiedBadge,
-        emoji = "🛡️",
-        badgeText = "100% Verified Users",
-        accentColor = Color(0xFF0EA5E9)
+        badgeText = "Same-Gender & Verified"
     )
 )
 
@@ -112,13 +99,16 @@ fun OnboardingScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Brand wordmark
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RoomieoLogoMark(size = 28.dp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
 
                 if (!isLastPage) {
                     RoomieoTextButton(
@@ -136,7 +126,7 @@ fun OnboardingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = 24.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             HorizontalPager(
@@ -145,11 +135,13 @@ fun OnboardingScreen(
                     .weight(1f)
                     .fillMaxWidth()
             ) { pageIndex ->
-                val slide = onboardingSlides[pageIndex]
-                OnboardingSlideItem(slide = slide)
+                OnboardingSlideContent(
+                    pageIndex = pageIndex,
+                    slide = onboardingSlides[pageIndex]
+                )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Page Indicator Dots
             Row(
@@ -158,26 +150,21 @@ fun OnboardingScreen(
             ) {
                 for (index in onboardingSlides.indices) {
                     val isSelected = index == pagerState.currentPage
-                    val width = if (isSelected) 28.dp else 8.dp
-                    val color = if (isSelected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant
-                    }
-
                     Box(
                         modifier = Modifier
                             .height(8.dp)
-                            .width(width)
+                            .width(if (isSelected) 28.dp else 8.dp)
                             .clip(CircleShape)
-                            .background(color)
+                            .background(
+                                if (isSelected) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.surfaceVariant
+                            )
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // Navigation Buttons
             if (isLastPage) {
                 RoomieoButton(
                     text = stringResource(R.string.action_get_started),
@@ -186,22 +173,16 @@ fun OnboardingScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
             } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RoomieoButton(
-                        text = stringResource(R.string.action_next),
-                        onClick = {
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                            }
-                        },
-                        variant = RoomieoButtonVariant.PrimaryPurple,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                RoomieoButton(
+                    text = "${stringResource(R.string.action_next)} →",
+                    onClick = {
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                        }
+                    },
+                    variant = RoomieoButtonVariant.PrimaryPurple,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -210,70 +191,64 @@ fun OnboardingScreen(
 }
 
 @Composable
-fun OnboardingSlideItem(
-    slide: OnboardingSlide,
-    modifier: Modifier = Modifier
+private fun OnboardingSlideContent(
+    pageIndex: Int,
+    slide: OnboardingSlide
 ) {
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Visual Card Illustration
-        Box(
-            modifier = Modifier
-                .size(240.dp)
-                .clip(RoomieoCardShape)
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(20.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            // Circular aura background
-            Box(
-                modifier = Modifier
-                    .size(160.dp)
-                    .clip(CircleShape)
-                    .background(slide.accentColor.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = slide.emoji,
-                        fontSize = 54.sp
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Icon(
-                        imageVector = slide.icon,
-                        contentDescription = null,
-                        tint = slide.accentColor,
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-            }
-
-            // Top badge
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .clip(CircleShape)
-                    .background(slide.accentColor.copy(alpha = 0.15f))
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = slide.badgeText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = slide.accentColor,
-                    fontWeight = FontWeight.SemiBold
+        when (pageIndex) {
+            0 -> {
+                Image(
+                    painter = painterResource(id = R.drawable.illus_onboarding_friends),
+                    contentDescription = slide.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(270.dp)
+                        .clip(RoomieoCardShape)
                 )
+            }
+            1 -> {
+                PillarGridVisual()
+            }
+            2 -> {
+                Image(
+                    painter = painterResource(id = R.drawable.illus_room_bedroom),
+                    contentDescription = slide.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(270.dp)
+                        .clip(RoomieoCardShape)
+                )
+            }
+            else -> {
+                SafetyShieldVisual()
             }
         }
 
-        Spacer(modifier = Modifier.height(36.dp))
+        Spacer(modifier = Modifier.height(28.dp))
 
-        // Title
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f))
+                .padding(horizontal = 14.dp, vertical = 5.dp)
+        ) {
+            Text(
+                text = slide.badgeText,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
         Text(
             text = slide.title,
             style = MaterialTheme.typography.headlineMedium,
@@ -282,16 +257,164 @@ fun OnboardingSlideItem(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-        // Description
         Text(
             text = slide.description,
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier.padding(horizontal = 12.dp)
         )
+    }
+}
+
+@Composable
+private fun PillarGridVisual() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(270.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                PillarTile(
+                    icon = RoomieoIcons.Heart,
+                    label = "Swipe &\nMatch",
+                    tint = RoomieoCoralAccent,
+                    modifier = Modifier.weight(1f)
+                )
+                PillarTile(
+                    icon = RoomieoIcons.VerifiedBadge,
+                    label = "Verified\nUsers",
+                    tint = RoomieoPurplePrimary,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                PillarTile(
+                    icon = RoomieoIcons.Filter,
+                    label = "India-Specific\nFilters",
+                    tint = RoomieoPurplePrimary,
+                    modifier = Modifier.weight(1f)
+                )
+                PillarTile(
+                    icon = RoomieoIcons.Chat,
+                    label = "Chat Only\nAfter Match",
+                    tint = RoomieoCoralAccent,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .size(62.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(10.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            RoomieoLogoMark(size = 40.dp)
+        }
+    }
+}
+
+@Composable
+private fun PillarTile(
+    icon: ImageVector,
+    label: String,
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = modifier.height(124.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(28.dp)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+@Composable
+private fun SafetyShieldVisual() {
+    Card(
+        shape = RoomieoCardShape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(270.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(84.dp)
+                    .clip(CircleShape)
+                    .background(RoomieoPurplePrimary.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = RoomieoIcons.VerifiedBadge,
+                    contentDescription = null,
+                    tint = RoomieoPurplePrimary,
+                    modifier = Modifier.size(44.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "Same-Gender Verified Community",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Male ↔ Male & Female ↔ Female discovery.\nPhone numbers stay private.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 

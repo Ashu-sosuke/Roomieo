@@ -23,7 +23,8 @@ interface DiscoverRepository {
 }
 
 class MockDiscoverRepository(
-    private val allProfiles: List<DiscoverProfile> = MockDiscoverData.profiles
+    private val allProfiles: List<DiscoverProfile> = MockDiscoverData.profiles,
+    private val profileRepository: ProfileRepository = MockProfileRepository.instance
 ) : DiscoverRepository {
 
     private val _filters = MutableStateFlow(DiscoverFilters())
@@ -38,8 +39,18 @@ class MockDiscoverRepository(
 
     override suspend fun getProfiles(filters: DiscoverFilters): Result<List<DiscoverProfile>> {
         val blocked = _blockedUserIds.value
+        val myGender = profileRepository.currentProfile.value.gender
+        if (myGender != Gender.MALE && myGender != Gender.FEMALE) {
+            return Result.success(emptyList())
+        }
+
         val filtered = allProfiles.filter { profile ->
             if (blocked.contains(profile.id)) return@filter false
+
+            // Strict same-gender matching (D-032)
+            if (profile.gender != myGender) {
+                return@filter false
+            }
 
             // Girls-only mode: show only female/girlsOnly profiles
             if (filters.girlsOnlyMode && profile.gender != Gender.FEMALE && !profile.girlsOnly) {

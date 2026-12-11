@@ -43,11 +43,11 @@ Explicitly not in Phase 1: compatibility score (F10), language/hometown match (F
 
 | Layer | Technology |
 |---|---|
-| Android app | Kotlin, Jetpack Compose (Material 3), MVVM, Hilt, Navigation Compose, Retrofit/OkHttp, kotlinx.serialization, Coil, DataStore |
-| Backend | Python 3.12, FastAPI, Pydantic v2, Uvicorn |
+| Android app | Kotlin, Jetpack Compose (Material 3), MVVM, Navigation Compose, `HttpURLConnection` API client (`core/network`), `AppContainer` DI (Demo + Live modes) |
+| Backend | Python 3.12+, FastAPI, Pydantic v2, Uvicorn |
 | Database / Auth / Storage / Realtime | Supabase (PostgreSQL, Row Level Security, Phone OTP auth, private Storage buckets, Realtime for chat) |
 | Push notifications | Firebase Cloud Messaging |
-| Admin panel (Phase 1) | FastAPI + Jinja2 + HTMX, admin-role only |
+| Admin panel (Phase 1) | FastAPI + server-rendered HTML + HTMX at `/admin`, admin-role only (`app_metadata.role = 'admin'`) |
 | CI | GitHub Actions (lint + tests) |
 
 ### Architecture in one line
@@ -103,12 +103,15 @@ pytest
 
 ### 3. Android
 
-```bash
+```powershell
 cd android
 cp local.properties.example local.properties
-./gradlew assembleDebug
-./gradlew test
+.\gradlew test
+.\gradlew assembleDebug
+.\gradlew installDebug
 ```
+
+> **Demo Mode:** Tap **Explore in Demo Mode** on the Login screen to explore the full UI with 22 synthetic Dehradun profiles offline, or test live FastAPI connectivity via **Profile → Settings → Backend Connection** (`http://10.0.2.2:8000/health`).
 
 ## Environment variables
 

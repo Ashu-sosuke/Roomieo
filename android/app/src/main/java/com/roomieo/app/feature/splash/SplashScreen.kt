@@ -8,16 +8,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.roomieo.app.R
-import com.roomieo.app.core.designsystem.icons.RoomieoIcons
+import com.roomieo.app.core.designsystem.components.RoomieoLogoMark
 import com.roomieo.app.core.designsystem.theme.RoomieoCoralAccent
 import com.roomieo.app.core.designsystem.theme.RoomieoPurplePrimary
 import com.roomieo.app.core.designsystem.theme.RoomieoTheme
@@ -57,20 +53,20 @@ fun SplashScreen(
 
 @Composable
 fun SplashContent(modifier: Modifier = Modifier) {
-    val scale = remember { Animatable(0.7f) }
+    val scale = remember { Animatable(0.75f) }
     val alpha = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
         scale.animateTo(
             targetValue = 1f,
-            animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing)
+            animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing)
         )
     }
 
     LaunchedEffect(Unit) {
         alpha.animateTo(
             targetValue = 1f,
-            animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing)
+            animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing)
         )
     }
 
@@ -87,43 +83,32 @@ fun SplashContent(modifier: Modifier = Modifier) {
                 .scale(scale.value)
                 .alpha(alpha.value)
         ) {
-            // Roomieo Brand Tile (House + 2 people in white & coral)
+            // Roomieo Brand Tile (White rounded tile with custom Purple House + White & Coral People)
             Box(
                 modifier = Modifier
-                    .size(96.dp)
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(Color.White.copy(alpha = 0.15f)),
+                    .size(104.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(Color.White.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .size(72.dp)
-                        .clip(RoundedCornerShape(20.dp))
+                        .size(80.dp)
+                        .clip(RoundedCornerShape(22.dp))
                         .background(Color.White),
                     contentAlignment = Alignment.Center
                 ) {
-                    // House Icon with overlapping avatars
-                    Icon(
-                        imageVector = RoomieoIcons.Home,
-                        contentDescription = null,
-                        tint = RoomieoPurplePrimary,
-                        modifier = Modifier.size(38.dp)
-                    )
-
-                    // Coral vibe dot
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .offset(x = 10.dp, y = (-6).dp)
-                            .clip(CircleShape)
-                            .background(RoomieoCoralAccent)
+                    RoomieoLogoMark(
+                        size = 54.dp,
+                        houseColor = RoomieoPurplePrimary,
+                        personLeftColor = Color(0xFFEDE9FE),
+                        personRightColor = RoomieoCoralAccent
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // App Name
             Text(
                 text = stringResource(R.string.app_name),
                 fontSize = 40.sp,
@@ -134,20 +119,18 @@ fun SplashContent(modifier: Modifier = Modifier) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Tagline
             Text(
                 text = stringResource(R.string.tagline),
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.9f),
+                color = Color.White.copy(alpha = 0.92f),
                 fontWeight = FontWeight.Medium
             )
         }
 
-        // Bottom secondary line
         Text(
             text = stringResource(R.string.secondary_tagline),
             style = MaterialTheme.typography.bodySmall,
-            color = Color.White.copy(alpha = 0.6f),
+            color = Color.White.copy(alpha = 0.65f),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 36.dp)
